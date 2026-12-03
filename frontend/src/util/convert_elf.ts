@@ -1,7 +1,7 @@
-import path from "path";
-import os from "os";
-import { execFile } from "child_process";
-import { promisify } from "util";
+import path from 'path';
+import os from 'os';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 
 export type BinFile = {
     filePath: string,

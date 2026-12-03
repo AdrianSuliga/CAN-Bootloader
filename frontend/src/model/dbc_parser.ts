@@ -1,4 +1,4 @@
-import { Board } from "./board_node";
+import { Board } from './board_node';
 import * as vscode from 'vscode';
 
 export async function parseDBC(filePath: string, ctr: string, firmware: string): Promise<Board[]> {

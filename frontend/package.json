@@ -120,6 +120,7 @@
     "serialize-javascript": "^7.0.6"
   },
   "dependencies": {
+    "async-mutex": "^0.5.0",
     "mqtt": "^5.16.1"
   }
 }

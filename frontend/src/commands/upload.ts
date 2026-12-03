@@ -1,7 +1,7 @@
-import mqtt from "mqtt";
-import vscode from "vscode";
-import path from "path";
-import * as converter from "../util/convert_elf";
+import mqtt from 'mqtt';
+import vscode from 'vscode';
+import path from 'path';
+import * as converter from '../util/convert_elf';
 
 const LAST_PICKED_DIRECTORY = "WIRELESS_UPLOADER_LAST_PICKED_DIRECTORY";
 

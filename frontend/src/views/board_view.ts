@@ -2,11 +2,14 @@ import * as vscode from 'vscode';
 import { BoardNode } from '../model/board_node';
 import { BoardRepository } from '../model/board_repository';
 
-const boardRepository: BoardRepository = new BoardRepository;
 
 export class BoardTreeProvider implements vscode.TreeDataProvider<BoardNode> {
+    readonly #boardRepository: BoardRepository;
+    readonly #parentMap = new Map<BoardNode, BoardNode>();
 
-    private parentMap = new Map<BoardNode, BoardNode>();
+    constructor(boardRepository: BoardRepository) {
+        this.#boardRepository = boardRepository;
+    }
 
     getTreeItem(element: BoardNode): BoardTreeItem {
         return new BoardTreeItem(element);
@@ -14,13 +17,13 @@ export class BoardTreeProvider implements vscode.TreeDataProvider<BoardNode> {
 
     getChildren(element?: BoardNode): vscode.ProviderResult<BoardNode[]> {
         if (!element) {
-            return boardRepository.getBoards();
+            return this.#boardRepository.getBoards();
         }
 
         switch (element.type) {
             case "system":
                 for (let child of element.children) {
-                    this.parentMap.set(child, element);
+                    this.#parentMap.set(child, element);
                 }
                 return element.children;
             case "board":
@@ -29,9 +32,15 @@ export class BoardTreeProvider implements vscode.TreeDataProvider<BoardNode> {
     }
 
     getParent(element: BoardNode): vscode.ProviderResult<BoardNode> {
-        return this.parentMap.get(element);
+        return this.#parentMap.get(element);
     }
 
+    #_onDidChangeTreeData = new vscode.EventEmitter<BoardNode | undefined | null | void>();
+    readonly onDidChangeTreeData = this.#_onDidChangeTreeData.event;
+
+    refresh(): void {
+        this.#_onDidChangeTreeData.fire();
+    }
 }
 
 class BoardTreeItem extends vscode.TreeItem {
