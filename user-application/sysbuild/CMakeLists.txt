@@ -71,7 +71,7 @@ ExternalProject_Add(bootloader
     CONFIGURE_COMMAND
         ${BOOTLOADER_ENV}
         ${CMAKE_COMMAND}
-        -DCMAKE_BUILD_TYPE=Debug
+        -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_TOOLCHAIN_FILE=${BOOTLOADER_DIR}/cmake/gcc-arm-none-eabi.cmake
         -DTWO_SLOT_SOLUTION=${TWO_SLOT_SOLUTION}
         -DCTRL_FRAME_ID=${CTRL_FRAME_ID}

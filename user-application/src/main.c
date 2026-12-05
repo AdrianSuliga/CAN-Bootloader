@@ -9,6 +9,12 @@ LOG_MODULE_REGISTER(Main, LOG_LEVEL_INF);
 #define CAN_FRAME_BOOTLOADER_CTRL_ID SYSBUILD_CTRL_FRAME_ID
 #define BOOTLOADER_COMMAND_START     0x0
 
+// Artificial increase in user application size, used for testing
+__attribute__((used, retain, section(".rodata")))
+const uint8_t flash_padding[200 * 1024] = {
+    [0 ... (100 * 1024 - 1)] = 0xFF
+};
+
 static const struct gpio_dt_spec led0 = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
 static const struct gpio_dt_spec led2 = GPIO_DT_SPEC_GET(DT_ALIAS(led2), gpios);
 static const struct device *can1      = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
