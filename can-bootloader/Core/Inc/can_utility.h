@@ -23,11 +23,13 @@ extern "C" {
 
 // Command messages used in payload of
 // bootloader control messages
-#define BOOTLOADER_COMMAND_SETUP  1
-#define BOOTLOADER_COMMAND_PING   2
-#define BOOTLOADER_COMMAND_FINISH 3
-#define BOOTLOADER_COMMAND_ACK    4
-#define BOOTLOADER_COMMAND_ABORT  5
+#define BOOTLOADER_COMMAND_START    0
+#define BOOTLOADER_COMMAND_SETUP    1
+#define BOOTLOADER_COMMAND_PING     2
+#define BOOTLOADER_COMMAND_PINGPONG 3
+#define BOOTLOADER_COMMAND_FINISH   4
+#define BOOTLOADER_COMMAND_ACK      5
+#define BOOTLOADER_COMMAND_ABORT    6
 
 // Size of buffer for user application.
 #define CAN_RX_BUFFER_SIZE 8192U
@@ -55,6 +57,10 @@ extern volatile int setup_request;
 // Declared in can_utility.h, defined in can_utility.c
 // Indicate whether old user application was erased or not.
 extern volatile int slot_erased;
+
+// Declared in can_utility.h, defined in can_utility.c
+// Indicate whether bootloader has to send ACK control frame
+extern volatile int ack_required;
 
 // Callback for receiving new CAN frame
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan);

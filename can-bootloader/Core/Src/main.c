@@ -175,6 +175,15 @@ int main(void)
       Boot_Start_UserApplication();
     }
 
+    if (ack_required) {
+      res = CAN_Send_ControlFrame(&hcan1, CAN_MAILBOX_TX_DEFAULT_TIMEOUT);
+      if (res != HAL_OK) {
+        Boot_Recover();
+      }
+
+      ack_required = 0;
+    }
+
     if (abort_required) {
       // Turn off timer
       HAL_TIM_Base_Stop_IT(&htim6);

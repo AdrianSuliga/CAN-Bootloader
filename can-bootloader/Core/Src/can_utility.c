@@ -17,6 +17,7 @@ volatile int setup_request   = 0;
 volatile int slot_erased     = 0;
 volatile int abort_required  = 0;
 volatile int app_ready       = 0;
+volatile int ack_required    = 0;
 
 static HAL_StatusTypeDef CAN_Write_RxBuffer(uint32_t buffer_size)
 {
@@ -96,12 +97,17 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 
       uint8_t command = data[0];
 
-      if ((command != BOOTLOADER_COMMAND_FINISH && rxHeader.DLC != 1)
-          || (command == BOOTLOADER_COMMAND_FINISH && rxHeader.DLC != 5)) {
+      if ((command != BOOTLOADER_COMMAND_FINISH && rxHeader.DLC != 1) ||
+          (command == BOOTLOADER_COMMAND_FINISH && rxHeader.DLC != 5)) {
           break;
       }
 
       switch (command) {
+        case BOOTLOADER_COMMAND_START:
+        case BOOTLOADER_COMMAND_PINGPONG:
+          ack_required = 1;
+          break;
+
         case BOOTLOADER_COMMAND_SETUP:
           CRC_Checksum_Initialize();
           setup_request = 1;
