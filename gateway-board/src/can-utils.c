@@ -14,7 +14,7 @@ static volatile uint32_t current_can_control_frame = UINT32_MAX;
 
 static void rx_callback(const struct device *dev, struct can_frame *frame, void *user_data) 
 {
-    LOG_INF("Received CAN frame with ID 0x%02X, comparing with global ID 0x%02X", frame->id, current_can_control_frame);
+    LOG_DBG("Received CAN frame with ID 0x%02X, comparing with global ID 0x%02X", frame->id, current_can_control_frame);
 
     if (frame->id != current_can_control_frame) {
         return;

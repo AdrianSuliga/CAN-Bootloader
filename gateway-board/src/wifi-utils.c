@@ -57,6 +57,7 @@ static int flash_new_firmware(struct mqtt_client *client, const struct mqtt_evt 
 static int bootloader_start(int control_frame_id);
 static int bootloader_setup(int control_frame_id);
 static int bootloader_ping(int control_frame_id);
+static int bootloader_pingpong(int control_frame_id);
 static int bootloader_stop(int control_frame_id, uint32_t crc);
 static int bootloader_abort(int control_frame_id);
 
@@ -472,7 +473,7 @@ static int send_rx_buffer_protected(int control_frame_id, int firmware_frame_id,
         return bootloader_abort(control_frame_id);
     }
 
-    return 0;
+    return bootloader_pingpong(control_frame_id);
 }
 
 static int bootloader_start(int control_frame_id)
@@ -500,6 +501,16 @@ static int bootloader_ping(int control_frame_id)
     int ret = send_control_frame(control_frame_id, BOOTLOADER_COMMAND_PING, NULL);
     if (ret != 0) {
         LOG_ERR("Failed to ping bootloader, error %d", ret);
+    }
+
+    return ret;
+}
+
+static int bootloader_pingpong(int control_frame_id)
+{
+    int ret = send_wait_control_frame(control_frame_id, BOOTLOADER_COMMAND_PINGPONG, NULL);
+    if (ret != 0) {
+        LOG_ERR("Failed to ping-pong bootloader, error %d", ret);
     }
 
     return ret;
@@ -576,7 +587,6 @@ static int flash_new_firmware(struct mqtt_client *client, const struct mqtt_evt 
     ret = publish("Bootloader successfully started");
     if (ret < 0) {
         LOG_ERR("Failed to publish bootloader start information, error %d", ret);
-        return ret;
     }
 
     // Request bootloader setup (erase Flash slot)
@@ -589,7 +599,6 @@ static int flash_new_firmware(struct mqtt_client *client, const struct mqtt_evt 
     ret = publish("Flash setup completed");
     if (ret < 0) {
         LOG_ERR("Failed to publish flash setup information, error %d", ret);
-        return ret;
     }
 
     // Process payload in a loop
@@ -639,7 +648,6 @@ static int flash_new_firmware(struct mqtt_client *client, const struct mqtt_evt 
             ret = publish(message_buffer);
             if (ret < 0) {
                 LOG_ERR("Failed to publish progress feedback, error %d", ret);
-                return ret;
             }
 
             // Feed the chunk in buffer to CRC16
@@ -678,7 +686,6 @@ static int flash_new_firmware(struct mqtt_client *client, const struct mqtt_evt 
         ret = publish("App transmitted successfully");
         if (ret < 0) {
             LOG_ERR("Failed to publish finish feedback, error %d", ret);
-            return ret;
         }
 
         // Stop bootloader, jump to newly flashed app

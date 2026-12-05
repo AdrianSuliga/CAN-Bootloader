@@ -21,12 +21,13 @@
 
 // Command messages used in payload of
 // bootloader control messages
-#define BOOTLOADER_COMMAND_START  0
-#define BOOTLOADER_COMMAND_SETUP  1
-#define BOOTLOADER_COMMAND_PING   2
-#define BOOTLOADER_COMMAND_FINISH 3
-#define BOOTLOADER_COMMAND_ACK    4
-#define BOOTLOADER_COMMAND_ABORT  5
+#define BOOTLOADER_COMMAND_START    0
+#define BOOTLOADER_COMMAND_SETUP    1
+#define BOOTLOADER_COMMAND_PING     2
+#define BOOTLOADER_COMMAND_PINGPONG 3
+#define BOOTLOADER_COMMAND_FINISH   4
+#define BOOTLOADER_COMMAND_ACK      5
+#define BOOTLOADER_COMMAND_ABORT    6
 
 // Configure CAN filter and start CAN
 int setup_can_device();
