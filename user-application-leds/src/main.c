@@ -21,8 +21,7 @@ static const struct gpio_dt_spec ext_green  = GPIO_DT_SPEC_GET(DT_ALIAS(ext_gree
 static const struct gpio_dt_spec ext_red    = GPIO_DT_SPEC_GET(DT_ALIAS(ext_red), gpios);
 static const struct gpio_dt_spec ext_yellow = GPIO_DT_SPEC_GET(DT_ALIAS(ext_yellow), gpios);
 
-static const struct gpio_dt_spec led0 = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
-static const struct device *can1      = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
+static const struct device *can1 = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
 
 static volatile bool bootloader_flag = 0;
 
@@ -73,8 +72,6 @@ int main()
         k_sleep(K_MSEC(100));
         gpio_pin_toggle_dt(&ext_yellow);
         k_sleep(K_MSEC(100));
-        gpio_pin_toggle_dt(&led0);
-        k_sleep(K_MSEC(100));
     }
 
     return 0;
@@ -83,11 +80,6 @@ int main()
 static int gpio_setup()
 {
     int ret;
-
-    if (!device_is_ready(led0.port)) {
-        LOG_ERR("led0 not ready");
-        return -1;
-    }
 
     if (!device_is_ready(ext_green.port)) {
         LOG_ERR("External green LED not ready");
@@ -102,12 +94,6 @@ static int gpio_setup()
     if (!device_is_ready(ext_yellow.port)) {
         LOG_ERR("External yellow LED not ready");
         return -1;
-    }
-
-    ret = gpio_pin_configure_dt(&led0, GPIO_OUTPUT_INACTIVE);
-    if (ret < 0) {
-        LOG_ERR("Failed to configure led0, error %d", ret);
-        return ret;
     }
 
     ret = gpio_pin_configure_dt(&ext_green, GPIO_OUTPUT_INACTIVE);
