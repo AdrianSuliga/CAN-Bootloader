@@ -3,11 +3,35 @@
         zephyr,code-partition = &app_partition;
         zephyr,canbus = &can1;
     };
+
+    aliases {
+	ext-green = &ext_led_green;
+	ext-red = &ext_led_red;
+	ext-yellow = &ext_led_yellow;
+    };
+
+    ext_leds {
+	compatible = "gpio-leds";
+
+	ext_led_green: ext_led_green {
+		gpios = <&gpioa 3 GPIO_ACTIVE_HIGH>;
+		label = "External green LED";
+	};
+
+	ext_led_red: ext_led_red {
+		gpios = <&gpioc 0 GPIO_ACTIVE_HIGH>;
+		label = "External red LED";
+	};
+
+	ext_led_yellow: ext_led_yellow {
+		gpios = <&gpioc 3 GPIO_ACTIVE_HIGH>;
+		label = "External yellow LED";
+	};
+    };
 };
 
 // Placeholders
 #define ENABLE_BOOTLOADER
-#define DISABLE_TWO_SLOT_SOLUTION
 
 #ifdef ENABLE_BOOTLOADER
 &flash0 {
@@ -24,14 +48,7 @@
 			reg = <0x00000000 0x00008000>; // sector 0 (32 KB)
 		};
 
-		#ifdef DISABLE_TWO_SLOT_SOLUTION
-
-		app_partition: partition@8000 {
-			label = "application";
-			reg = <0x00008000 0x000F8000>; // sectors 1 - 7 (992 KB)
-		};
-
-		#else
+		#ifdef TWO_SLOT_SOLUTION
 
 		app_partition: partition@8000 {
 			label = "application";
@@ -40,7 +57,14 @@
 
 		swap_partition: partition@80000 {
 			label = "swap";
-			reg = <0x00080000 0x00080000>;
+			reg = <0x00080000 0x00080000>; // sectors 6 - 7 (512 KB)
+		};
+
+		#else
+
+		app_partition: partition@8000 {
+			label = "application";
+			reg = <0x00008000 0x000F8000>; // sectors 1 - 7 (992 KB)
 		};
 
 		#endif

@@ -110,7 +110,7 @@ find_program(SREC_CAT
 
 # User application binary
 set(APP_ELF
-    "${CMAKE_BINARY_DIR}/user-application/zephyr/zephyr.elf"
+    "${CMAKE_BINARY_DIR}/user-application-leds/zephyr/zephyr.elf"
 )
 
 # Intermediate binaries

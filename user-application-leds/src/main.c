@@ -10,13 +10,18 @@ LOG_MODULE_REGISTER(Main, LOG_LEVEL_INF);
 #define BOOTLOADER_COMMAND_START     0x0
 
 // Artificial increase in user application size, used for testing
+#define FLASH_PADDING_KB 1
+
 __attribute__((used, retain, section(".rodata")))
-const uint8_t flash_padding[200 * 1024] = {
-    [0 ... (100 * 1024 - 1)] = 0xFF
+const uint8_t flash_padding[FLASH_PADDING_KB * 1024] = {
+    [0 ... (FLASH_PADDING_KB * 1024 - 1)] = 0xFF
 };
 
+static const struct gpio_dt_spec ext_green  = GPIO_DT_SPEC_GET(DT_ALIAS(ext_green), gpios);
+static const struct gpio_dt_spec ext_red    = GPIO_DT_SPEC_GET(DT_ALIAS(ext_red), gpios);
+static const struct gpio_dt_spec ext_yellow = GPIO_DT_SPEC_GET(DT_ALIAS(ext_yellow), gpios);
+
 static const struct gpio_dt_spec led0 = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
-static const struct gpio_dt_spec led2 = GPIO_DT_SPEC_GET(DT_ALIAS(led2), gpios);
 static const struct device *can1      = DEVICE_DT_GET(DT_CHOSEN(zephyr_canbus));
 
 static volatile bool bootloader_flag = 0;
@@ -62,9 +67,14 @@ int main()
             sys_reboot(SYS_REBOOT_COLD);
         }
 
+        gpio_pin_toggle_dt(&ext_green);
+        k_sleep(K_MSEC(100));
+        gpio_pin_toggle_dt(&ext_red);
+        k_sleep(K_MSEC(100));
+        gpio_pin_toggle_dt(&ext_yellow);
+        k_sleep(K_MSEC(100));
         gpio_pin_toggle_dt(&led0);
-        gpio_pin_toggle_dt(&led2);
-        k_sleep(K_MSEC(1000));
+        k_sleep(K_MSEC(100));
     }
 
     return 0;
@@ -79,8 +89,18 @@ static int gpio_setup()
         return -1;
     }
 
-    if (!device_is_ready(led2.port)) {
-        LOG_ERR("led2 not ready");
+    if (!device_is_ready(ext_green.port)) {
+        LOG_ERR("External green LED not ready");
+        return -1;
+    }
+
+    if (!device_is_ready(ext_red.port)) {
+        LOG_ERR("External red LED not ready");
+        return -1;
+    }
+
+    if (!device_is_ready(ext_yellow.port)) {
+        LOG_ERR("External yellow LED not ready");
         return -1;
     }
 
@@ -90,9 +110,21 @@ static int gpio_setup()
         return ret;
     }
 
-    ret = gpio_pin_configure_dt(&led2, GPIO_OUTPUT_INACTIVE);
+    ret = gpio_pin_configure_dt(&ext_green, GPIO_OUTPUT_INACTIVE);
     if (ret < 0) {
-        LOG_ERR("Failed to configure led2, error %d", ret);
+        LOG_ERR("Failed to configure green led, error %d", ret);
+        return ret;
+    }
+
+    ret = gpio_pin_configure_dt(&ext_red, GPIO_OUTPUT_INACTIVE);
+    if (ret < 0) {
+        LOG_ERR("Failed to configure red led, error %d", ret);
+        return ret;
+    }
+
+    ret = gpio_pin_configure_dt(&ext_yellow, GPIO_OUTPUT_INACTIVE);
+    if (ret < 0) {
+        LOG_ERR("Failed to configure yellow led, error %d", ret);
         return ret;
     }
 
